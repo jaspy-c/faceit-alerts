@@ -32,7 +32,7 @@ async function run({ matches, state = { donk666: { id: "p1", seen: [] } }, notif
         return matches;
       },
     },
-    notify: notify ?? (async (name, match) => alerts.push(`${name} ${match.matchId}`)),
+    notify: notify ?? (async (player, match) => alerts.push(`${player.name} ${match.matchId}`)),
   });
   return { ...result, alerts };
 }
@@ -118,8 +118,8 @@ test("a missing kill count is an error, not a zero", () => {
 });
 
 test("the message pings only the user and links the match", () => {
-  const message = buildMessage("donk", parseMatch(stats("m1", 34, 15)), "42");
+  const message = buildMessage({ name: "donk", faceit: "donk666" }, parseMatch(stats("m1", 34, 15)), "42");
   assert.equal(message.content, "<@42> donk went 34-15 on Mirage");
   assert.deepEqual(message.allowed_mentions, { users: ["42"] });
-  assert.equal(message.embeds[0].url, "https://www.faceit.com/en/cs2/room/m1");
+  assert.equal(message.embeds[0].url, "https://www.faceit.com/en/cs2/room/m1#map=1&player=donk666&name=donk");
 });

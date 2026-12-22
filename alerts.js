@@ -20,6 +20,7 @@ export function parseMatch(stats) {
     // A best-of-3 has one entry per map, all with the same match id.
     key: `${stats["Match Id"]}:${stats["Match Round"]}`,
     matchId: stats["Match Id"],
+    mapNumber: stats["Match Round"],
     mode: stats["Game Mode"],
     map: stats["Map"],
     score: rounds.join("-"),
@@ -31,7 +32,7 @@ export function parseMatch(stats) {
   };
 }
 
-export function buildMessage(name, match, userId) {
+export function buildMessage({ name, faceit }, match, userId) {
   const map = match.map.replace(/^de_/, "");
   const line = `${name} went ${match.kills}-${match.deaths} on ${map[0].toUpperCase()}${map.slice(1)}`;
   const fields = [
@@ -39,14 +40,15 @@ export function buildMessage(name, match, userId) {
     { name: match.won ? "Won" : "Lost", value: match.score, inline: true },
   ];
   if (match.adr) fields.splice(1, 0, { name: "ADR", value: match.adr, inline: true });
+  // The PC listener reads these back out of the link when the alert is accepted.
+  const details = new URLSearchParams({ map: match.mapNumber, player: faceit, name });
   return {
-    username: "FACEIT alerts",
     content: `<@${userId}> ${line}`,
     allowed_mentions: { users: [userId] },
     embeds: [
       {
         title: "Open the match on FACEIT",
-        url: `https://www.faceit.com/en/cs2/room/${match.matchId}`,
+        url: `https://www.faceit.com/en/cs2/room/${match.matchId}#${details}`,
         color: match.won ? 0x2ecc71 : 0xe74c3c,
         fields,
         timestamp: new Date(match.finishedAt).toISOString(),
@@ -60,7 +62,8 @@ export async function checkPlayers({ players, state, faceit, notify, now }) {
   const nextState = {};
   const errors = [];
 
-  for (const { name, faceit: nickname } of players) {
+  for (const player of players) {
+    const { name, faceit: nickname } = player;
     const saved = state[nickname];
     try {
       // The id is saved because pros rename their accounts.
@@ -75,7 +78,7 @@ export async function checkPlayers({ players, state, faceit, notify, now }) {
           .filter((m) => !seen.has(m.key) && now - m.finishedAt < DAY_MS)
           .sort((a, b) => a.finishedAt - b.finishedAt);
         for (const match of fresh) {
-          if (match.mode === "5v5" && isGoodMatch(match)) await notify(name, match);
+          if (match.mode === "5v5" && isGoodMatch(match)) await notify(player, match);
           nextState[nickname].seen.push(match.key);
         }
       }

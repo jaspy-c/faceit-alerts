@@ -9,7 +9,6 @@ async function request(url, options, label) {
     if (response.ok) return response;
     const retryable = response.status === 429 || response.status >= 500;
     if (!retryable || attempt === ATTEMPTS) {
-      // The URL stays out of the message because a webhook URL is a secret and the logs are public.
       throw new Error(`${label} returned ${response.status}`);
     }
     const wait = Number(response.headers.get("retry-after")) || attempt * 2;
@@ -34,14 +33,14 @@ export function faceitClient(apiKey) {
   };
 }
 
-export async function sendToDiscord(webhookUrl, message) {
-  await request(
-    webhookUrl,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(message),
-    },
-    "Discord",
-  );
+// Posts the alert with a tick and a cross under it for the user to tap.
+export async function sendToDiscord(botToken, channelId, message) {
+  const messages = `https://discord.com/api/v10/channels/${channelId}/messages`;
+  const headers = { Authorization: `Bot ${botToken}`, "Content-Type": "application/json" };
+  const response = await request(messages, { method: "POST", headers, body: JSON.stringify(message) }, "Discord");
+  const { id } = await response.json();
+  for (const emoji of ["✅", "❌"]) {
+    const url = `${messages}/${id}/reactions/${encodeURIComponent(emoji)}/@me`;
+    await request(url, { method: "PUT", headers }, "Discord reaction");
+  }
 }

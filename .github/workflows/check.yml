@@ -30,7 +30,8 @@ jobs:
       - run: node check.js
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
           DISCORD_USER_ID: ${{ secrets.DISCORD_USER_ID }}
       # Saved even when a player failed, so alerts already sent are not repeated.
       - uses: actions/cache/save@v6

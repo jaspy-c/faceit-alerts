@@ -3,6 +3,8 @@
 Pings you on Discord when a listed pro finishes a good FACEIT match.
 A good match is 30 kills, or 25 kills with a K/D of 2.0.
 
+React ✅ to make a video of the match or ❌ to skip it. A listener on the PC reads the reactions.
+
 GitHub Actions runs `check.js` every 15 minutes.
 The list of matches it has checked is kept in the Actions cache, because FACEIT's terms restrict publishing their data.
 

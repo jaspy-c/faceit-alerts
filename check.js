@@ -11,7 +11,8 @@ function required(name) {
 const readJson = async (file) => JSON.parse(await readFile(new URL(file, import.meta.url), "utf8"));
 
 const apiKey = required("FACEIT_API_KEY");
-const webhookUrl = required("DISCORD_WEBHOOK_URL");
+const botToken = required("DISCORD_BOT_TOKEN");
+const channelId = required("DISCORD_CHANNEL_ID");
 const userId = required("DISCORD_USER_ID");
 
 const players = await readJson("players.json");
@@ -25,9 +26,9 @@ const { state, errors } = await checkPlayers({
   state: savedState,
   faceit: faceitClient(apiKey),
   now: Date.now(),
-  notify: async (name, match) => {
-    await sendToDiscord(webhookUrl, buildMessage(name, match, userId));
-    console.log(`Alerted: ${name} ${match.kills}-${match.deaths} on ${match.map}`);
+  notify: async (player, match) => {
+    await sendToDiscord(botToken, channelId, buildMessage(player, match, userId));
+    console.log(`Alerted: ${player.name} ${match.kills}-${match.deaths} on ${match.map}`);
   },
 });
 
