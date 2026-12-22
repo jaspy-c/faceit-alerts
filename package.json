@@ -1,0 +1,9 @@
+{
+  "name": "faceit-alerts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --env-file=.env check.js",
+    "test": "node --test"
+  }
+}

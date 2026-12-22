@@ -1,0 +1,40 @@
+name: Check matches
+
+on:
+  schedule:
+    # Off the hour, because GitHub delays scheduled runs most at the start of an hour.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/cache/restore@v6
+        with:
+          path: state.json
+          # Never matches, so the newest saved list is restored through the prefix.
+          key: state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: state-
+      - run: node check.js
+        env:
+          FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_USER_ID: ${{ secrets.DISCORD_USER_ID }}
+      # Saved even when a player failed, so alerts already sent are not repeated.
+      - uses: actions/cache/save@v6
+        if: always() && hashFiles('state.json') != ''
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}-${{ github.run_attempt }}
