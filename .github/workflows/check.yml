@@ -1,9 +1,8 @@
 name: Check matches
 
 on:
-  schedule:
-    # Off the hour, because GitHub delays scheduled runs most at the start of an hour.
-    - cron: "7,22,37,52 * * * *"
+  # Started every 15 minutes by timer.gs. GitHub's own schedule runs hours late, and GitHub
+  # disables workflows that have one after 60 days without a commit.
   workflow_dispatch:
 
 permissions:

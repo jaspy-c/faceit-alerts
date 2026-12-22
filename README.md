@@ -5,10 +5,10 @@ A good match is 30 kills, or 25 kills with a K/D of 2.0.
 
 React ✅ to make a video of the match or ❌ to skip it. A listener on the PC reads the reactions.
 
-GitHub Actions runs `check.js` every 15 minutes.
+GitHub Actions runs `check.js`. A Google Apps Script project starts it every 15 minutes, with the code in `timer.gs`.
 The list of matches it has checked is kept in the Actions cache, because FACEIT's terms restrict publishing their data.
 
-GitHub turns the schedule off after 60 days without a commit. Turn it back on from the Actions tab.
+The timer uses a GitHub token. When it expires, make a new one and replace `GITHUB_TOKEN` in the project's script properties.
 
 ## Change the player list
 
